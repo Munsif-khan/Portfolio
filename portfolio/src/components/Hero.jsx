@@ -40,36 +40,77 @@ function HeroPortrait() {
       className="relative mx-auto w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[380px]"
     >
       {/* Gradient frame + glow */}
-      <div className="absolute -inset-1.5 rounded-[2rem] bg-gradient-to-br from-accent via-accent-violet to-accent-emerald opacity-70 blur-md" />
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-white/10 bg-base-800">
+      <div className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-accent via-accent-violet to-accent-emerald opacity-70 blur-md" />
+      <div className="relative aspect-square overflow-hidden rounded-full border-2 border-white/10 bg-base-800">
         {src && !failed ? (
           <img
             src={src}
             alt={`${profile.name}, ${profile.title}`}
             onError={() => setFailed(true)}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-top"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-accent/20 via-accent-violet/20 to-accent-emerald/20 font-display text-6xl font-bold text-white">
             {profile.initials}
           </div>
         )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-base-950/80 to-transparent" />
       </div>
 
       {/* Floating badges */}
-      <div className="glass absolute -left-3 bottom-8 flex items-center gap-2 rounded-2xl px-3.5 py-2 shadow-glass sm:-left-8">
+      <div className="glass absolute -left-3 bottom-10 flex items-center gap-2 rounded-2xl px-3.5 py-2 shadow-glass sm:-left-6">
         <span className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-emerald opacity-75" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-emerald" />
         </span>
         <span className="text-xs font-semibold text-white">Available to hire</span>
       </div>
-      <div className="glass absolute -right-3 top-8 rounded-2xl px-3.5 py-2 shadow-glass sm:-right-8">
+      <div className="glass absolute -right-3 top-10 rounded-2xl px-3.5 py-2 shadow-glass sm:-right-6">
         <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">Stack</p>
         <p className="text-xs font-semibold text-white">React · Node · MongoDB</p>
       </div>
     </motion.div>
+  )
+}
+
+// Small status pill, shared by the mobile avatar row and the desktop layout.
+function StatusChip({ className = '' }) {
+  return (
+    <div className={`inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 ${className}`}>
+      <span className="relative flex h-2 w-2">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-emerald opacity-75" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-emerald" />
+      </span>
+      <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-300 sm:text-xs sm:tracking-[0.2em]">
+        {profile.status}
+      </span>
+    </div>
+  )
+}
+
+// Compact avatar for phones: keeps the name and headline at the very top of
+// the screen instead of pushing them below a huge photo.
+function MobileAvatar() {
+  const [failed, setFailed] = useState(false)
+  const src = profile.photos?.[0]
+
+  return (
+    <div className="relative h-24 w-24 shrink-0">
+      <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-accent via-accent-violet to-accent-emerald opacity-80 blur-[6px]" />
+      <div className="relative h-full w-full overflow-hidden rounded-full border-2 border-base-950 bg-base-800 ring-2 ring-white/10">
+        {src && !failed ? (
+          <img
+            src={src}
+            alt={`${profile.name}, ${profile.title}`}
+            onError={() => setFailed(true)}
+            className="h-full w-full object-cover object-top"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-accent/20 via-accent-violet/20 to-accent-emerald/20 font-display text-2xl font-bold text-white">
+            {profile.initials}
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -79,7 +120,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center overflow-hidden px-5 pt-28 pb-20 sm:px-8"
+      className="relative flex min-h-screen items-center overflow-hidden px-5 pt-24 pb-16 sm:px-8 sm:pt-28 sm:pb-20"
     >
       {/* Floating gradient orbs */}
       <div className="pointer-events-none absolute -left-32 top-1/4 h-72 w-72 rounded-full bg-accent/20 blur-[100px] animate-float" />
@@ -88,19 +129,23 @@ export default function Hero() {
         style={{ animationDelay: '2s' }}
       />
 
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-14 lg:grid-cols-[1.35fr_0.85fr]">
-        <motion.div variants={container} initial="hidden" animate="show" className="order-2 lg:order-1">
-          <motion.div
-            variants={item}
-            className="mb-8 inline-flex items-center gap-2 rounded-full glass px-4 py-1.5"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-emerald opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-emerald" />
-            </span>
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-slate-300">
-              {profile.status}
-            </span>
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.35fr_0.85fr] lg:gap-14">
+        <motion.div variants={container} initial="hidden" animate="show">
+          {/* Phones: small avatar + status side by side, then the name */}
+          <motion.div variants={item} className="mb-6 flex items-center gap-4 lg:hidden">
+            <MobileAvatar />
+            <div className="flex min-w-0 flex-col items-start gap-2">
+              <StatusChip />
+              <span className="flex items-center gap-1.5 font-mono text-xs text-slate-500">
+                <FiMapPin className="shrink-0" />
+                {profile.location}
+              </span>
+            </div>
+          </motion.div>
+
+          {/* Desktop: status pill only (big portrait sits in the right column) */}
+          <motion.div variants={item} className="mb-8 hidden lg:block">
+            <StatusChip />
           </motion.div>
 
           <motion.h1
@@ -176,7 +221,8 @@ export default function Hero() {
           </motion.div>
         </motion.div>
 
-        <div className="order-1 lg:order-2">
+        {/* Big framed portrait: desktop/laptop only */}
+        <div className="hidden lg:block">
           <HeroPortrait />
         </div>
       </div>
