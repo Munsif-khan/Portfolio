@@ -36,7 +36,7 @@ export const socials = [
 
 // ── Proof strip shown under the hero buttons ─────────────────────────────
 export const proofStats = [
-  { value: '5', label: 'Live projects online' },
+  { value: 'Deployed', label: 'Live demo for every project' },
   { value: 'MERN', label: 'Full-stack specialist' },
   { value: 'Real-time', label: 'Socket.io apps' },
   { value: 'Remote', label: 'Open to roles' },
